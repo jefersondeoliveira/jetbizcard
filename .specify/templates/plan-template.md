@@ -31,6 +31,14 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
+Os artefatos mínimos exigidos pela Constituição do projeto DEVEM estar presentes antes de iniciar implementação. Para alterações que impactam comportamento existente (breaking/estruturais), é OBRIGATÓRIO incluir `specs/000-existing-behavior/spec.md` como baseline.
+
+Recomenda-se que o CI invoque:
+
+powershell -File .\.specify\scripts\powershell\check-prerequisites.ps1
+
+para validar automaticamente a presença dos arquivos requisitados (spec.md, plan.md, research.md, contracts/ e, quando aplicável, o `specs/000-existing-behavior/spec.md`).
+
 [Gates determined based on constitution file]
 
 ## Project Structure

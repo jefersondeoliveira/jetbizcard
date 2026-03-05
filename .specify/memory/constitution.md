@@ -1,50 +1,93 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: N/A (template) → 1.0.0
+- Modified principles:
+  - [PRINCIPLE_1_NAME] → Spec-First (Especificação Primeiro)
+  - [PRINCIPLE_2_NAME] → Test-First (TDD / Contract-First)
+  - [PRINCIPLE_3_NAME] → Incremental Changes
+  - [PRINCIPLE_4_NAME] → Minimal Breaking Changes & Migration Plans
+  - [PRINCIPLE_5_NAME] → Automate Checks (CI + pre-merge scripts)
+- Added sections: Constitution Check gate; Requisito de spec de comportamento existente
+- Removed sections: None (template placeholders replaced)
+- Templates requiring updates:
+  - .specify/templates/plan-template.md ✅ updated
+  - .specify/templates/spec-template.md ⚠ pending (recomendação: explicitar baseline para mudanças estruturais)
+  - .specify/templates/tasks-template.md ✅ reviewed / aligned
+- Files created/updated:
+  - .specify/memory/constitution.md ✅ overwritten
+  - .specify/templates/plan-template.md ✅ updated
+  - specs/000-existing-behavior/spec.md ✅ created (placeholder)
+- Follow-up TODOs:
+  - Integrar `.specify/scripts/powershell/check-prerequisites.ps1` no pipeline CI (se ainda não estiver).
+  - Atualizar `spec-template.md` para exigir referência explícita à `specs/000-existing-behavior/spec.md` quando aplicar mudanças quebradoras.
+-->
 
-## Core Principles
+# Constituição do projeto JetBizCard
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## Princípios Centrais
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### 1. Especificação Primeiro (Spec-First)
+- TODO projeto, nova feature, refactor maior, mudança arquitetural ou alteração de contrato entre módulos DEVE começar com uma especificação escrita (`spec.md`) armazenada em `specs/[###-feature-name]/spec.md`.
+- PARA mudanças estruturais ou breaking changes é OBRIGATÓRIO ter antes um `specs/000-existing-behavior/spec.md` que documente o comportamento baseline atual.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### 2. Testes Primeiro (Test-First)
+- Sempre que aplicável, escrever testes (TDD) ou testes de contrato (Contract-First) antes de implementar. Os testes DEVERÃO falhar inicialmente e depois ser implementados para passar.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### 3. Mudanças Incrementais e Reversíveis
+- Mudanças grandes DEVERÃO ser divididas em incrementos pequenos, cada um com sua spec, critérios de aceitação e plano de rollout/rollback.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### 4. Minimizar Quebras e Planejar Migrações
+- Alterações que quebram compatibilidade DEVERÃO incluir um `migration.md` no diretório da spec com passos claros de migração, impacto e estratégia de rollout.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### 5. Automatizar e Fazer Cumprir (CI / Pre-merge)
+- Gates automáticos DEVERÃO validar a presença de artefatos de spec e testes. O script de verificação presente em `.specify/scripts/powershell/check-prerequisites.ps1` é o ponto de integração recomendado para CI e PRs.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Constitution Check (Gate antes da Fase 0 - Pesquisa)
+Antes de iniciar pesquisa formal (Phase 0) e de permitir trabalho de implementação, os seguintes artefatos DEVEM existir e ser referenciados na PR/branch:
+- `specs/[###-feature-name]/spec.md` (obrigatório)
+- `specs/[###-feature-name]/plan.md` (obrigatório)
+- `specs/[###-feature-name]/research.md` (quando pesquisa adicional for necessária)
+- `specs/[###-feature-name]/contracts/` (quando a mudança afeta contratos entre módulos)
+- `specs/000-existing-behavior/spec.md` (OBRIGATÓRIO antes de mudanças estruturais ou breaking changes que alterem comportamento existente)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Notas sobre o gate:
+- A ausência de qualquer artefato listado deve bloquear a abertura de implementação (Phase 1) até que a lacuna seja documentada e justificada.
+- O script `.specify/scripts/powershell/check-prerequisites.ps1` deve ser invocado no CI/PR para validar estes checkpoints automaticamente.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Fluxo de Trabalho e Requisitos para PRs
+- Todo PR que implemente uma mudança coberta por esta Constituição DEVE incluir no corpo do PR:
+  - Link para `specs/[###-feature-name]/spec.md` e `plan.md`.
+  - Indicação explícita se a mudança é breaking: `BREAKING_CHANGE: yes/no`.
+  - Para breaking changes, link para `specs/000-existing-behavior/spec.md` e para `migration.md` (se aplicável).
+- PRs automatizados:
+  - Executar testes unitários e de integração (quando aplicável).
+  - Executar linters e análises estáticas.
+  - Executar: powershell -File .\.specify\scripts\powershell\check-prerequisites.ps1
+- Falhas em qualquer verificação AUTOMÁTICA devem bloquear merge até correção.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+## Governança
+- Emendas à Constituição:
+  - Emendas menores (texto/clarificação) podem ser ratificadas por 1 mantenedor.
+  - Emendas materiais (mudança de princípio, gates, versão major) requerem aprovação de ao menos 2 mantenedores ou um consenso documentado em issue/PR.
+  - Toda emenda DEVE incluir um `migration.md` descrevendo impacto e passos de adoção quando aplicável.
+- Versão / Ratificação:
+  - Formato de versão: MAJOR.MINOR.PATCH (usar PATCH para correções editoriais que não mudam políticas).
+  - Versão atual: 1.0.0
+  - Ratificada: 2026-03-04
+  - Última Emenda: 2026-03-04
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+## Exigências Operacionais e Padrões
+- Critérios de aceitação DEVEM ser escritos em cada spec (cenários Given/When/Then quando aplicável).
+- Testes de contrato DEVEM ser incluídos para mudanças que afetam APIs públicas ou contratos entre módulos.
+- Backwards compatibility: quando possível, alterar comportamento por meio de flags/feature toggles e rollout gradual.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+## Violação e Auditoria
+- Pull requests e revisões de código DEVEM verificar conformidade com esta Constituição.
+- Auditorias periódicas (p. ex. a cada 6 meses) DEVEM ser conduzidas para confirmar que o processo SDD está sendo seguido.
+- Infrações recorrentes devem estar documentadas e resultar em ações de correção (treinamento, revisão de processos, etc.).
+
+---
+**Versão**: 1.0.0 | **Ratificada**: 2026-03-04 | **Última Emenda**: 2026-03-04
+
+
+<!-- End of constitution -->
